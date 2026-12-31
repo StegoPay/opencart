@@ -19,6 +19,7 @@ $_['entry_test_mode']      = 'Test mode';
 $_['entry_test_api_key']   = 'Test API key';
 $_['entry_test_secret']    = 'Test webhook secret';
 $_['entry_accept_late']    = 'Late payments';
+$_['entry_powered_by']     = 'Powered by';
 $_['entry_paid_status']    = 'Paid order status';
 $_['entry_review_status']  = 'Check-needed order status';
 $_['entry_geo_zone']       = 'Geo Zone';
@@ -29,6 +30,7 @@ $_['entry_sort_order']     = 'Sort Order';
 $_['help_title']           = 'What customers see at checkout.';
 $_['help_test_mode']       = 'Use the test keys (no real coins).';
 $_['help_accept_late']     = 'Mark orders paid when paid in full after the 30-minute price window. Off: they go to the check-needed status.';
+$_['help_powered_by']      = 'Show a small "Powered by StegoPay" line under the payment option at checkout.';
 $_['help_review_status']   = 'Short payments, changed totals and late payments (when off) wait here for you.';
 
 // Error

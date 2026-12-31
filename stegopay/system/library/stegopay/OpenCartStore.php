@@ -153,6 +153,21 @@ final class OpenCartStore implements Store
             . $e($paymentId) . ', ' . (int) $orderId . ', ' . $e($amountUsd) . ', ' . $e($amount) . ', ' . $e($currency) . ', ' . (int) $now . ')');
     }
 
+    /** The extension's settings, named as the shared logic expects them. */
+    public static function options($config): array
+    {
+        $o = [];
+        foreach (['live_api_key', 'live_webhook_secret', 'test_mode', 'test_api_key', 'test_webhook_secret', 'accept_late', 'api_base'] as $k) {
+            $o[$k] = (string) $config->get('payment_stegopay_' . $k);
+        }
+        // missing on installs saved before the setting existed: left out, so the line shows (its default)
+        $p = $config->get('payment_stegopay_powered_by');
+        if ($p !== null && $p !== '') {
+            $o['powered_by'] = (string) $p;
+        }
+        return $o;
+    }
+
     public function claim(string $paymentId): bool
     {
         // one row per payment id (primary key): of two webhooks at once, only one inserts it

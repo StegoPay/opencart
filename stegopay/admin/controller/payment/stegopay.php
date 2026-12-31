@@ -33,9 +33,10 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 		$data['back'] = $this->url->link('marketplace/extension', $token . '&type=payment');
 		$data['webhook_url'] = HTTP_CATALOG . 'index.php?route=extension/stegopay/payment/stegopay.callback';
 
-		foreach (['title', 'description', 'test_mode', 'accept_late', 'paid_status_id', 'review_status_id', 'geo_zone_id', 'status', 'sort_order'] as $k) {
+		foreach (['title', 'description', 'test_mode', 'accept_late', 'powered_by', 'paid_status_id', 'review_status_id', 'geo_zone_id', 'status', 'sort_order'] as $k) {
 			$data['payment_stegopay_' . $k] = $this->config->get('payment_stegopay_' . $k);
 		}
+		$data['payment_stegopay_powered_by'] = $data['payment_stegopay_powered_by'] ?? '1';   // on until switched off
 		foreach (self::SECRETS as $k) {
 			$data['saved_' . substr($k, 17)] = (string)$this->config->get($k) !== '';
 		}
@@ -67,7 +68,7 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 			$this->load->model('setting/setting');
 			$current = $this->model_setting_setting->getSetting('payment_stegopay');
 			$data = [];
-			foreach (['title', 'description', 'test_mode', 'accept_late', 'paid_status_id', 'review_status_id', 'geo_zone_id', 'status', 'sort_order'] as $k) {
+			foreach (['title', 'description', 'test_mode', 'accept_late', 'powered_by', 'paid_status_id', 'review_status_id', 'geo_zone_id', 'status', 'sort_order'] as $k) {
 				$data['payment_stegopay_' . $k] = trim((string)($post['payment_stegopay_' . $k] ?? ''));
 			}
 			if ($data['payment_stegopay_title'] === '') {
@@ -123,6 +124,7 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 			'payment_stegopay_description'      => 'Pay with USDT, USDC, Bitcoin and other coins.',
 			'payment_stegopay_test_mode'        => '0',
 			'payment_stegopay_accept_late'      => '1',
+			'payment_stegopay_powered_by'       => '1',
 			'payment_stegopay_paid_status_id'   => '2',
 			'payment_stegopay_review_status_id' => (string)$review,
 			'payment_stegopay_status'           => '0',

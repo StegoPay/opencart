@@ -23,6 +23,7 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 		$this->load->language('extension/stegopay/payment/stegopay');
 		$data['description'] = (string)$this->config->get('payment_stegopay_description');
 		$data['language'] = $this->config->get('config_language');
+		$data['powered_by'] = Logic::poweredBy(Logic::settings(OpenCartStore::options($this->config)));   // fixed HTML, or ''
 		return $this->load->view('extension/stegopay/payment/stegopay', $data);
 	}
 
@@ -41,7 +42,7 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 
 		if (!$json) {
 			$lang = 'language=' . $this->config->get('config_language');
-			$s = Logic::settings(self::options($this->config));
+			$s = Logic::settings(OpenCartStore::options($this->config));
 			try {
 				$json['redirect'] = Logic::startPayment($order_id, [
 					'success' => $this->url->link('checkout/success', $lang, true),
@@ -63,7 +64,7 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 		$ts = isset($this->request->server['HTTP_X_STEGO_TIMESTAMP']) ? (string)$this->request->server['HTTP_X_STEGO_TIMESTAMP'] : null;
 		$sig = isset($this->request->server['HTTP_X_STEGO_SIGNATURE']) ? (string)$this->request->server['HTTP_X_STEGO_SIGNATURE'] : null;
 		$now = time();
-		$s = Logic::webhookMode(self::options($this->config), $raw, $ts, $sig, $now);
+		$s = Logic::webhookMode(OpenCartStore::options($this->config), $raw, $ts, $sig, $now);
 		if ($s === null) {
 			[$code, $text] = [401, 'bad signature'];
 		} else {
@@ -73,15 +74,6 @@ class Stegopay extends \Opencart\System\Engine\Controller {
 		$this->response->addHeader('Content-Type: text/plain; charset=utf-8');
 		$this->response->addHeader('Cache-Control: no-store');
 		$this->response->setOutput($text);
-	}
-
-	/** The extension's settings, named as the shared logic expects them. */
-	public static function options($config): array {
-		$o = [];
-		foreach (['live_api_key', 'live_webhook_secret', 'test_mode', 'test_api_key', 'test_webhook_secret', 'accept_late', 'api_base'] as $k) {
-			$o[$k] = (string)$config->get('payment_stegopay_' . $k);
-		}
-		return $o;
 	}
 
 	private function store(): OpenCartStore {

@@ -1,7 +1,7 @@
 {
   "name": "StegoPay crypto payments",
   "description": "Take USDT, USDC, Bitcoin and other coins through StegoPay. Customers see \"Cryptocurrency\". Non-custodial: the money goes to wallets whose keys are on your own server.",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "StegoPay",
   "link": "https://stegopay.com"
 }

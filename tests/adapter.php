@@ -237,3 +237,14 @@ t('oc end to end: the model fails while recording -> 500, unclaimed, and the ret
     $w->orders->fail = false;
     eq(hook($api, $c, $w->st, 'payment.paid', 'pay_test1', $s), [200, 'ok']);
 });
+t('oc settings: options() reads the extension settings; the powered-by line shows unless switched off', function () {
+    $cfg = new OcConfig();
+    $cfg->v = ['payment_stegopay_live_api_key' => 'stego_live_x', 'payment_stegopay_test_mode' => '0', 'payment_stegopay_accept_late' => '1'];
+    $o = OpenCartStore::options($cfg);
+    eq([$o['live_api_key'], $o['test_mode'], $o['accept_late'], $o['test_api_key']], ['stego_live_x', '0', '1', '']);
+    eq(Logic::poweredBy(Logic::settings($o)) !== '', true, 'saved before the setting existed: shown');
+    $cfg->v['payment_stegopay_powered_by'] = '0';
+    eq(Logic::poweredBy(Logic::settings(OpenCartStore::options($cfg))), '', 'switched off');
+    $cfg->v['payment_stegopay_powered_by'] = '1';
+    eq(Logic::poweredBy(Logic::settings(OpenCartStore::options($cfg))) !== '', true, 'switched on');
+});
