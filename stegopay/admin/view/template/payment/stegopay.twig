@@ -1,0 +1,106 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-payment" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="alert alert-info">{{ text_webhook }}<br/><code>{{ webhook_url }}</code></div>
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-payment" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3">
+            <label for="input-title" class="col-sm-2 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="payment_stegopay_title" value="{{ payment_stegopay_title }}" id="input-title" class="form-control"/>
+              <div class="form-text">{{ help_title }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-description" class="col-sm-2 col-form-label">{{ entry_description }}</label>
+            <div class="col-sm-10"><textarea name="payment_stegopay_description" rows="3" id="input-description" class="form-control">{{ payment_stegopay_description }}</textarea></div>
+          </div>
+          {% for field in [
+            {'name': 'live_api_key', 'label': entry_live_api_key, 'saved': saved_live_api_key, 'hint': 'stego_live_…'},
+            {'name': 'live_webhook_secret', 'label': entry_live_secret, 'saved': saved_live_webhook_secret, 'hint': ''},
+            {'name': 'test_api_key', 'label': entry_test_api_key, 'saved': saved_test_api_key, 'hint': 'stego_test_…'},
+            {'name': 'test_webhook_secret', 'label': entry_test_secret, 'saved': saved_test_webhook_secret, 'hint': ''}
+          ] %}
+          <div class="row mb-3">
+            <label for="input-{{ field.name }}" class="col-sm-2 col-form-label">{{ field.label }}</label>
+            <div class="col-sm-10">
+              <input type="password" name="payment_stegopay_{{ field.name }}" value="" placeholder="{{ field.hint }}" id="input-{{ field.name }}" class="form-control" autocomplete="off"/>
+              {% if field.saved %}<div class="form-text">{{ text_saved }}</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+          {% for field in [
+            {'name': 'test_mode', 'label': entry_test_mode, 'help': help_test_mode, 'value': payment_stegopay_test_mode},
+            {'name': 'accept_late', 'label': entry_accept_late, 'help': help_accept_late, 'value': payment_stegopay_accept_late},
+            {'name': 'status', 'label': entry_status, 'help': '', 'value': payment_stegopay_status}
+          ] %}
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ field.label }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="payment_stegopay_{{ field.name }}" value="0"/>
+                <input type="checkbox" name="payment_stegopay_{{ field.name }}" value="1" id="input-{{ field.name }}" class="form-check-input"{% if field.value %} checked{% endif %}/>
+              </div>
+              {% if field.help %}<div class="form-text">{{ field.help }}</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+          <div class="row mb-3 required">
+            <label for="input-paid-status" class="col-sm-2 col-form-label">{{ entry_paid_status }}</label>
+            <div class="col-sm-10">
+              <select name="payment_stegopay_paid_status_id" id="input-paid-status" class="form-select">
+                {% for order_status in order_statuses %}
+                  <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_stegopay_paid_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                {% endfor %}
+              </select>
+              <div id="error-paid-status" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-review-status" class="col-sm-2 col-form-label">{{ entry_review_status }}</label>
+            <div class="col-sm-10">
+              <select name="payment_stegopay_review_status_id" id="input-review-status" class="form-select">
+                {% for order_status in order_statuses %}
+                  <option value="{{ order_status.order_status_id }}"{% if order_status.order_status_id == payment_stegopay_review_status_id %} selected{% endif %}>{{ order_status.name }}</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">{{ help_review_status }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-geo-zone" class="col-sm-2 col-form-label">{{ entry_geo_zone }}</label>
+            <div class="col-sm-10">
+              <select name="payment_stegopay_geo_zone_id" id="input-geo-zone" class="form-select">
+                <option value="0">{{ text_all_zones }}</option>
+                {% for geo_zone in geo_zones %}
+                  <option value="{{ geo_zone.geo_zone_id }}"{% if geo_zone.geo_zone_id == payment_stegopay_geo_zone_id %} selected{% endif %}>{{ geo_zone.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-sort-order" class="col-sm-2 col-form-label">{{ entry_sort_order }}</label>
+            <div class="col-sm-10"><input type="text" name="payment_stegopay_sort_order" value="{{ payment_stegopay_sort_order }}" id="input-sort-order" class="form-control"/></div>
+          </div>
+          <p class="text-muted">{{ text_notes }}</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
